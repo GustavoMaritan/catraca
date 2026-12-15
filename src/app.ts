@@ -4,6 +4,7 @@ import { page } from './layout';
 import { accounts } from './routes/accounts';
 import { organizer } from './routes/organizer';
 import { publicRoutes } from './routes/public';
+import { tickets } from './routes/tickets';
 
 export function createApp() {
   const app = express();
@@ -15,6 +16,7 @@ export function createApp() {
   app.use(publicRoutes);
   app.use(accounts);
   app.use(organizer);
+  app.use(tickets);
 
   app.use((req, res) => {
     res.status(404).send(page('Página não encontrada', '<p>Nada por aqui.</p>', req.user));

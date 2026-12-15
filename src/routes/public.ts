@@ -1,6 +1,6 @@
-import { Router } from 'express';
+import { Request, Router } from 'express';
 import { formatLocal } from '../dates';
-import { getPublic, listPublic } from '../events/service';
+import { EventWithSeats, getPublic, listPublic } from '../events/service';
 import { esc, page } from '../layout';
 import { formatBRL } from '../money';
 
@@ -41,17 +41,36 @@ publicRoutes.get('/eventos/:id', async (req, res, next) => {
   try {
     const e = await getPublic(req.params.id);
     if (!e) return res.status(404).send(page('Evento não encontrado', '<p>Evento não encontrado.</p>', req.user));
-    res.send(
-      page(
-        e.name,
-        `<p><strong>Início:</strong> ${formatLocal(e.starts_at)}</p>
-<p><strong>Local:</strong> ${esc(e.venue)}</p>
-<p><strong>Preço:</strong> ${formatBRL(e.price_cents)}</p>
-<p id="vagas">${e.available > 0 ? seatsLabel(e.available) : '<strong>Ingressos esgotados</strong>'}</p>`,
-        req.user
-      )
-    );
+    res.send(eventPage(req, e));
   } catch (err) {
     next(err);
   }
 });
+
+// página pública do evento; F03 coloca aqui o formulário de compra (ou "Ingressos esgotados")
+export function eventPage(req: Request, e: EventWithSeats, opts: { error?: string } = {}) {
+  let buy: string;
+  if (e.available <= 0) {
+    buy = '<p id="compra"><strong>Ingressos esgotados</strong></p>';
+  } else if (!req.user) {
+    buy = `<p id="compra"><a href="/entrar">Entre</a> ou <a href="/cadastro">crie uma conta</a> para comprar.</p>`;
+  } else if (req.user.role !== 'participant') {
+    buy = '<p id="compra">Só participantes compram ingressos.</p>';
+  } else {
+    buy = `
+<form id="compra" method="post" action="/eventos/${encodeURIComponent(e.id)}/comprar">
+  <label>Número do cartão (16 dígitos) <input name="cardNumber" inputmode="numeric" maxlength="16" required></label>
+  <p><button type="submit">Comprar 1 ingresso por ${formatBRL(e.price_cents)}</button></p>
+</form>`;
+  }
+  return page(
+    e.name,
+    `${opts.error ? `<p class="erro">${esc(opts.error)}</p>` : ''}
+<p><strong>Início:</strong> ${formatLocal(e.starts_at)}</p>
+<p><strong>Local:</strong> ${esc(e.venue)}</p>
+<p><strong>Preço:</strong> ${formatBRL(e.price_cents)}</p>
+<p id="vagas">${e.available > 0 ? seatsLabel(e.available) : 'Sem vagas'}</p>
+${buy}`,
+    req.user
+  );
+}
