@@ -15,7 +15,7 @@ Pré-requisitos: Linux/macOS (ou WSL), Docker com Compose v2, `bash` e `curl`.
 ## Endereços
 
 - Web: http://localhost:3100 (`CATRACA_PORT` muda a porta)
-- API de parceiros: `$API = http://localhost:3100/api/partner`
+- API de parceiros: http://localhost:3100/api/partner (chave de dev `catraca-parceiro-dev`)
 
 ## API de parceiros
 
