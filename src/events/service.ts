@@ -23,16 +23,21 @@ export type EventRow = {
 export type EventInput = { name?: unknown; startsAt?: unknown; venue?: unknown; capacity?: unknown; price?: unknown };
 export type EventValues = { name: string; startsAt: Date; venue: string; capacity: number; priceCents: number };
 
+// campo repetido no formulário chega como array; vale o último valor
+export function field(v: unknown): string {
+  return String((Array.isArray(v) ? v[v.length - 1] : v) ?? '');
+}
+
 export type Validation = { ok: true; values: EventValues } | { ok: false; errors: string[] };
 
 // R01
 export function validateEvent(input: EventInput, now = new Date()): Validation {
   const errors: string[] = [];
-  const name = String(input.name ?? '').trim();
-  const venue = String(input.venue ?? '').trim();
-  const capRaw = String(input.capacity ?? '').trim();
-  const startsAt = parseLocal(input.startsAt);
-  const priceCents = parseReais(input.price);
+  const name = field(input.name).trim();
+  const venue = field(input.venue).trim();
+  const capRaw = field(input.capacity).trim();
+  const startsAt = parseLocal(field(input.startsAt));
+  const priceCents = parseReais(field(input.price));
 
   if (!name) errors.push('Informe o nome do evento');
   else if (name.length > 200) errors.push('Nome muito longo (máximo 200)');

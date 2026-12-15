@@ -7,6 +7,7 @@ import {
   createEvent,
   EventInput,
   EventRow,
+  field,
   getOwned,
   listByOrganizer,
   publishEvent,
@@ -38,11 +39,11 @@ function eventFields(v: FormValues) {
 
 function formValuesFromBody(body: EventInput): FormValues {
   return {
-    name: String(body.name ?? ''),
-    startsAt: String(body.startsAt ?? ''),
-    venue: String(body.venue ?? ''),
-    capacity: String(body.capacity ?? ''),
-    price: String(body.price ?? ''),
+    name: field(body.name),
+    startsAt: field(body.startsAt),
+    venue: field(body.venue),
+    capacity: field(body.capacity),
+    price: field(body.price),
   };
 }
 

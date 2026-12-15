@@ -64,6 +64,12 @@ describe('regras de evento', () => {
     for (const c of cases) assert.equal(validateEvent({ ...ok, ...c }, now).ok, false, JSON.stringify(c));
   });
 
+  test('campo repetido vale o último valor', () => {
+    assert.equal(validateEvent({ ...ok, price: ['100', '0'] }, now).ok, false);
+    assert.equal(validateEvent({ ...ok, name: ['Show', ''] }, now).ok, false);
+    assert.equal(validateEvent({ ...ok, capacity: ['0', '3'] }, now).ok, true);
+  });
+
   test('R05: disponíveis', () => {
     assert.equal(available({ capacity: 3, status: 'published' }, 2), 1);
     assert.equal(available({ capacity: 3, status: 'draft' }, 0), 3);
