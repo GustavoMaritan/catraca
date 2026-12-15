@@ -56,11 +56,11 @@ describe('gateway simulado', () => {
     process.env.GATEWAY_DELAY_FACTOR = '1';
     try {
       const cases: [string, string, number, number][] = [
-        ['4000000000000001', 'approve', 2000, 5000],
-        ['4000000000000002', 'decline', 2000, 5000],
-        ['4000000000000003', 'approve', 30000, 40000],
-        ['4000000000000004', 'decline', 30000, 40000],
-        ['4000000000000009', 'decline', 2000, 5000],
+        ['4000000000000001', 'approve', 2000, 4700],
+        ['4000000000000002', 'decline', 2000, 4700],
+        ['4000000000000003', 'approve', 30000, 39700],
+        ['4000000000000004', 'decline', 30000, 39700],
+        ['4000000000000009', 'decline', 2000, 4700],
       ];
       for (const [card, result, min, max] of cases) {
         assert.deepEqual(charge(card, () => 0), { result, delayMs: min });

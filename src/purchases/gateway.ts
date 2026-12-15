@@ -17,8 +17,11 @@ export function delayFactor(): number {
   return Number.isFinite(f) && f >= 0 ? f : 1;
 }
 
+// margem para o worker aplicar a resposta ainda dentro do intervalo (poll de 100ms)
+const MARGIN_S = 0.3;
+
 export function charge(cardNumber: string, rand: () => number = Math.random): Charge {
   const rule = RULES[cardNumber.slice(-4)] ?? DEFAULT_RULE;
-  const seconds = rule.min + rand() * (rule.max - rule.min);
+  const seconds = rule.min + rand() * (rule.max - MARGIN_S - rule.min);
   return { result: rule.result, delayMs: Math.round(seconds * 1000 * delayFactor()) };
 }

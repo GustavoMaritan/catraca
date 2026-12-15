@@ -16,7 +16,7 @@ export async function resolveDue(): Promise<number> {
 let timer: NodeJS.Timeout | undefined;
 let running = false;
 
-export function startWorker(pollMs = Number(process.env.GATEWAY_POLL_MS ?? 500)) {
+export function startWorker(pollMs = Number(process.env.GATEWAY_POLL_MS ?? 100)) {
   if (timer) return;
   timer = setInterval(async () => {
     if (running) return;
