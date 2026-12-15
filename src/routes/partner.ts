@@ -2,7 +2,7 @@ import express, { NextFunction, Request, Response, Router } from 'express';
 import { isoOffset } from '../dates';
 import { listPublic } from '../events/service';
 import { requireKey } from '../partner/key';
-import { buy } from '../purchases/service';
+import { buy, findTicket } from '../purchases/service';
 
 // API de parceiros (F04). Tudo JSON, chave antes de qualquer coisa.
 export const partner = Router();
@@ -64,6 +64,20 @@ partner.post('/events/:eventId/purchases', json, async (req, res, next) => {
       return;
     }
     res.status(202).json({ ticketId: r.ticket.id, code: r.ticket.code, status: r.ticket.status });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// F04-C05
+partner.get('/tickets/:ticketId', async (req, res, next) => {
+  try {
+    const t = await findTicket(req.params.ticketId);
+    if (!t) {
+      res.status(404).json({ error: 'ticket_not_found' });
+      return;
+    }
+    res.json({ ticketId: t.id, code: t.code, eventId: t.event_id, status: t.status, checkedIn: t.checked_in });
   } catch (err) {
     next(err);
   }
