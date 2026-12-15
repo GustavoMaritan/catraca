@@ -18,7 +18,7 @@ export async function freshDb() {
   await admin.query(`create database "${dbName}"`);
   await admin.end();
 
-  usePool(new Pool({ connectionString: TEST_URL, max: 20 }));
+  usePool(new Pool({ connectionString: TEST_URL, max: 35 }));
   await migrate();
   await seed();
 }
