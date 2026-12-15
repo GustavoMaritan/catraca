@@ -1,0 +1,52 @@
+name: catraca
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: catraca
+      POSTGRES_PASSWORD: catraca
+      POSTGRES_DB: catraca
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catraca -d catraca"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build:
+      context: .
+      target: runtime
+    environment:
+      PORT: "3000"
+      DATABASE_URL: postgres://catraca:catraca@db:5432/catraca
+    ports:
+      - "${CATRACA_PORT:-3100}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health || exit 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  # só roda via scripts/gates.sh
+  gates:
+    profiles: ["gates"]
+    build:
+      context: .
+      target: dev
+    environment:
+      DATABASE_URL: postgres://catraca:catraca@db:5432/catraca_test
+      ADMIN_DATABASE_URL: postgres://catraca:catraca@db:5432/catraca
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["npm", "run", "gates"]
+
+volumes:
+  dbdata:
