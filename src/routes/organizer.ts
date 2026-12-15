@@ -1,5 +1,6 @@
 import { Request, Response, Router } from 'express';
 import { requireRole } from '../auth';
+import { run as checkin } from '../checkin/service';
 import { formatLocal, toInputValue } from '../dates';
 import { renderSections, registerManageSection } from '../events/manage';
 import { available, occupied } from '../events/seats';
@@ -16,6 +17,7 @@ import {
 } from '../events/service';
 import { esc, page } from '../layout';
 import { centsToInput, formatBRL } from '../money';
+import '../panel/sections';
 
 export const organizer = Router();
 
@@ -192,6 +194,18 @@ organizer.post('/organizador/eventos/:id/publicar', async (req, res, next) => {
       return renderManage(req, res, event, { editErrors: ['Só rascunhos podem ser publicados'] }, 409);
     }
     res.redirect(303, manageUrl(req.params.id));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// R10: check-in pela gestão; R13 via getOwned
+organizer.post('/organizador/eventos/:id/checkin', async (req, res, next) => {
+  try {
+    const event = await getOwned(req.user!.id, req.params.id);
+    if (!event) return notFound(req, res);
+    const r = await checkin(event.id, field(req.body.code));
+    await renderManage(req, res, event, { checkinMessage: r.message });
   } catch (err) {
     next(err);
   }
