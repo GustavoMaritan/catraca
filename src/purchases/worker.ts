@@ -8,6 +8,7 @@ export async function resolveDue(): Promise<number> {
         set status = case gateway_result when 'approve' then 'confirmed' else 'declined' end,
             resolved_at = now()
       where status = 'pending' and gateway_due_at <= now()
+        and not exists (select 1 from events e where e.id = tickets.event_id and e.status = 'cancelled')
       returning id`
   );
   return rows.length;
