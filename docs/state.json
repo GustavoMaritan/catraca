@@ -52,10 +52,10 @@
       "id": "F06",
       "name": "Cancelamento de evento",
       "wave": 5,
-      "status": "planned",
-      "branch": null,
-      "pr": null,
-      "latestEvaluation": null
+      "status": "done",
+      "branch": "f06-cancelamento",
+      "pr": "https://github.com/GustavoMaritan/catraca/pull/6",
+      "latestEvaluation": "docs/features/F06-cancelamento/evaluations/2026-12-15-1721.md"
     }
   ]
 }
