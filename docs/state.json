@@ -25,10 +25,10 @@
       "id": "F03",
       "name": "Compra na vitrine, gateway e Meus ingressos",
       "wave": 3,
-      "status": "planned",
-      "branch": null,
-      "pr": null,
-      "latestEvaluation": null
+      "status": "done",
+      "branch": "f03-compras",
+      "pr": "https://github.com/GustavoMaritan/catraca/pull/3",
+      "latestEvaluation": "docs/features/F03-compras/evaluations/2026-12-15-1645.md"
     },
     {
       "id": "F04",
