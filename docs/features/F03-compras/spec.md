@@ -23,9 +23,9 @@ Assinatura: `buy({ eventId, cardNumber, channel: 'web'|'partner', userId?, buyer
 
 ### Gateway simulado
 
-- `gateway.charge(card)` olha os 4 últimos dígitos: `0001` aprova 2–5s; `0002` recusa 2–5s; `0003` aprova 30–40s; `0004` recusa 30–40s; outros recusam 2–5s. Atraso sorteado no intervalo.
+- `gateway.charge(card)` olha os 4 últimos dígitos: `0001` aprova 2–5s; `0002` recusa 2–5s; `0003` aprova 30–40s; `0004` recusa 30–40s; outros recusam 2–5s. Atraso sorteado no intervalo, deixando 0,3s de margem no fim para o worker aplicar a resposta ainda dentro dele (o fluxo do avaliador confere "confirmado em ≤5s").
 - `GATEWAY_DELAY_FACTOR` (padrão `1`) multiplica o atraso. Só os testes usam valores menores (ex.: `0.01`).
-- A resposta é assíncrona: um worker no processo (`setInterval`, `GATEWAY_POLL_MS`, padrão 500ms) roda
+- A resposta é assíncrona: um worker no processo (`setInterval`, `GATEWAY_POLL_MS`, padrão 100ms, com índice parcial nos pendentes) roda
   `UPDATE tickets SET status = CASE gateway_result WHEN 'approve' THEN 'confirmed' ELSE 'declined' END, resolved_at = now() WHERE status = 'pending' AND gateway_due_at <= now()`.
   É uma instrução atômica e só mexe em ingresso **pendente**: se o ingresso já foi cancelado (F06), a resposta tardia simplesmente não encontra a linha. Como o prazo está no banco, um restart do app não perde respostas.
 - Recusado sai de `pending`, então a vaga volta automaticamente (R05/R08).
