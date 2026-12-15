@@ -43,10 +43,10 @@
       "id": "F05",
       "name": "Check-in e painel",
       "wave": 4,
-      "status": "planned",
-      "branch": null,
-      "pr": null,
-      "latestEvaluation": null
+      "status": "done",
+      "branch": "f05-checkin-painel",
+      "pr": "https://github.com/GustavoMaritan/catraca/pull/4",
+      "latestEvaluation": "docs/features/F05-checkin-painel/evaluations/2026-12-15-1700.md"
     },
     {
       "id": "F06",
