@@ -14,6 +14,7 @@ import {
   publishEvent,
   STATUS_LABEL,
   updateEvent,
+  cancelEvent,
 } from '../events/service';
 import { esc, page } from '../layout';
 import { centsToInput, formatBRL } from '../money';
@@ -69,7 +70,9 @@ function notFound(req: Request, res: Response) {
 
 registerManageSection({
   order: 10,
-  render: ({ event, occupied: occ, available: avail }) => `
+  render: ({ event, occupied: occ, available: avail, flash }) => `
+${event.status === 'cancelled' ? '<p id="cancelado" class="erro"><strong>Evento cancelado</strong>: não aparece na vitrine nem na API, não vende e não pode ser editado.</p>' : ''}
+${typeof flash.notice === 'string' ? `<p id="aviso" class="erro">${esc(flash.notice)}</p>` : ''}
 <section id="resumo">
   <p><strong>Status:</strong> ${STATUS_LABEL[event.status]}</p>
   <p><strong>Início:</strong> ${formatLocal(event.starts_at)} · <strong>Local:</strong> ${esc(event.venue)}</p>
@@ -87,6 +90,22 @@ registerManageSection({
   <h2>Publicar</h2>
   <p>Rascunhos não aparecem na vitrine nem na API de parceiros.</p>
   <form method="post" action="${manageUrl(event.id)}/publicar"><button type="submit">Publicar</button></form>
+</section>`
+      : '',
+});
+
+registerManageSection({
+  order: 40,
+  render: ({ event }) =>
+    event.status === 'published'
+      ? `
+<section id="cancelar">
+  <h2>Cancelar evento</h2>
+  <p>Irreversível: confirmados são estornados, pendentes cancelados, e o evento sai da vitrine e da API.</p>
+  <form method="post" action="${manageUrl(event.id)}/cancelar"
+        onsubmit="return confirm('Cancelar o evento? Não dá para desfazer.')">
+    <button type="submit">Cancelar evento</button>
+  </form>
 </section>`
       : '',
 });
@@ -179,6 +198,7 @@ organizer.post('/organizador/eventos/:id', async (req, res, next) => {
     if (r.ok) return res.redirect(303, manageUrl(req.params.id));
     if ('notFound' in r) return notFound(req, res);
     const event = (await getOwned(req.user!.id, req.params.id))!;
+    if ('cancelled' in r) return renderManage(req, res, event, { notice: 'Evento cancelado não pode ser alterado' }, 409);
     await renderManage(req, res, event, { editErrors: r.errors, editValues: formValuesFromBody(req.body) }, 422);
   } catch (err) {
     next(err);
@@ -189,9 +209,29 @@ organizer.post('/organizador/eventos/:id/publicar', async (req, res, next) => {
   try {
     const r = await publishEvent(req.user!.id, req.params.id);
     if (r === 'not_found') return notFound(req, res);
+    if (r === 'cancelled') {
+      const event = (await getOwned(req.user!.id, req.params.id))!;
+      return renderManage(req, res, event, { notice: 'Evento cancelado não pode ser alterado' }, 409);
+    }
     if (r === 'not_draft') {
       const event = (await getOwned(req.user!.id, req.params.id))!;
       return renderManage(req, res, event, { editErrors: ['Só rascunhos podem ser publicados'] }, 409);
+    }
+    res.redirect(303, manageUrl(req.params.id));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// R11: cancelar evento publicado (irreversível)
+organizer.post('/organizador/eventos/:id/cancelar', async (req, res, next) => {
+  try {
+    const r = await cancelEvent(req.user!.id, req.params.id);
+    if (r === 'not_found') return notFound(req, res);
+    if (r === 'not_published') {
+      const event = (await getOwned(req.user!.id, req.params.id))!;
+      const msg = event.status === 'cancelled' ? 'Evento já está cancelado' : 'Só eventos publicados podem ser cancelados';
+      return renderManage(req, res, event, { notice: msg }, 409);
     }
     res.redirect(303, manageUrl(req.params.id));
   } catch (err) {
