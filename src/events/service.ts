@@ -68,6 +68,7 @@ export async function createEvent(organizerId: string, input: EventInput) {
 export type UpdateResult =
   | { ok: true }
   | { ok: false; notFound: true }
+  | { ok: false; cancelled: true }
   | { ok: false; errors: string[] };
 
 // R01 + R03: edição sob lock do evento, para não competir com compras
@@ -78,6 +79,8 @@ export async function updateEvent(organizerId: string, eventId: string, input: E
       await c.query<EventRow>('select * from events where id = $1 and organizer_id = $2 for update', [eventId, organizerId])
     ).rows[0];
     if (!ev) return { ok: false, notFound: true } as const;
+    // R11: cancelamento não tem volta
+    if (ev.status === 'cancelled') return { ok: false, cancelled: true } as const;
     if (!v.ok) return { ok: false, errors: v.errors } as const;
 
     const occ = await occupied(eventId, c);
@@ -92,18 +95,43 @@ export async function updateEvent(organizerId: string, eventId: string, input: E
   });
 }
 
-export type PublishResult = 'ok' | 'not_found' | 'not_draft';
+export type PublishResult = 'ok' | 'not_found' | 'not_draft' | 'cancelled';
 
 // R02: só rascunho vira publicado
 export async function publishEvent(organizerId: string, eventId: string): Promise<PublishResult> {
   const ev = await getOwned(organizerId, eventId);
   if (!ev) return 'not_found';
+  if (ev.status === 'cancelled') return 'cancelled';
   const r = await query(
     `update events set status = 'published', published_at = now()
       where id = $1 and organizer_id = $2 and status = 'draft' returning id`,
     [eventId, organizerId]
   );
   return r.length ? 'ok' : 'not_draft';
+}
+
+export type CancelResult = 'ok' | 'not_found' | 'not_published';
+
+// R11: cancela o evento e, na mesma transação, estorna confirmados e cancela pendentes.
+// O lock é o mesmo das compras e da edição. Os ingressos mudam numa instrução só: se o worker
+// confirmar um pendente ao mesmo tempo, o Postgres reavalia a linha e ela vira estornada.
+export async function cancelEvent(organizerId: string, eventId: string): Promise<CancelResult> {
+  return withTx(async (c) => {
+    const ev = (
+      await c.query<EventRow>('select * from events where id = $1 and organizer_id = $2 for update', [eventId, organizerId])
+    ).rows[0];
+    if (!ev) return 'not_found';
+    if (ev.status !== 'published') return 'not_published';
+    await c.query(`update events set status = 'cancelled', cancelled_at = now() where id = $1`, [eventId]);
+    await c.query(
+      `update tickets
+          set status = case status when 'confirmed' then 'refunded' else 'cancelled' end,
+              resolved_at = now()
+        where event_id = $1 and status in ('pending', 'confirmed')`,
+      [eventId]
+    );
+    return 'ok';
+  });
 }
 
 // R13: o mesmo "não encontrado" para evento de outro e inexistente
