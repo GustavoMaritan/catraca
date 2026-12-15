@@ -34,10 +34,10 @@
       "id": "F04",
       "name": "API de parceiros",
       "wave": 4,
-      "status": "planned",
-      "branch": null,
-      "pr": null,
-      "latestEvaluation": null
+      "status": "done",
+      "branch": "f04-api-parceiros",
+      "pr": "https://github.com/GustavoMaritan/catraca/pull/5",
+      "latestEvaluation": "docs/features/F04-api-parceiros/evaluations/2026-12-15-1702.md"
     },
     {
       "id": "F05",

@@ -3,14 +3,16 @@ import { currentUser } from './auth';
 import { page } from './layout';
 import { accounts } from './routes/accounts';
 import { organizer } from './routes/organizer';
+import { partner } from './routes/partner';
 import { publicRoutes } from './routes/public';
 import { tickets } from './routes/tickets';
 
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
+  // a api tem parser e erros próprios, então entra antes dos parsers das páginas
+  app.use('/api/partner', partner);
   app.use(express.urlencoded({ extended: false }));
-  app.use(express.json());
   app.use(currentUser);
 
   app.use(publicRoutes);
