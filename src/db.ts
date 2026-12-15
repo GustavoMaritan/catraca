@@ -1,7 +1,7 @@
 import { Pool, PoolClient } from 'pg';
 import { config } from './config';
 
-export let pool = new Pool({ connectionString: config.databaseUrl, max: 20 });
+export let pool = new Pool({ connectionString: config.databaseUrl, max: 30 });
 
 // usado pelos testes para apontar para outro banco
 export function usePool(p: Pool) {
