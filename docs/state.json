@@ -16,10 +16,10 @@
       "id": "F02",
       "name": "Eventos do organizador, vitrine e ocupação",
       "wave": 2,
-      "status": "planned",
-      "branch": null,
-      "pr": null,
-      "latestEvaluation": null
+      "status": "done",
+      "branch": "f02-eventos",
+      "pr": "https://github.com/GustavoMaritan/catraca/pull/2",
+      "latestEvaluation": "docs/features/F02-eventos/evaluations/2026-12-15-1623.md"
     },
     {
       "id": "F03",
