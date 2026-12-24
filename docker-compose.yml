@@ -14,8 +14,10 @@ services:
       # pg_isready local daria como pronto pouco antes de ele ser desligado
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U catraca -d catraca"]
       interval: 2s
-      timeout: 3s
+      timeout: 5s
       retries: 30
+      # máquina lenta: o initdb pode passar de um minuto
+      start_period: 180s
     restart: unless-stopped
 
   app:
@@ -34,8 +36,9 @@ services:
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health || exit 1"]
       interval: 2s
-      timeout: 3s
+      timeout: 5s
       retries: 30
+      start_period: 60s
     restart: unless-stopped
 
   # só roda via scripts/gates.sh

@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 PORT="${CATRACA_PORT:-3100}"
 docker compose up -d --build
 
-for _ in $(seq 1 120); do
+for _ in $(seq 1 180); do
   if curl -fs "http://localhost:${PORT}/health" >/dev/null 2>&1; then
     echo "Catraca no ar: http://localhost:${PORT}"
     exit 0
