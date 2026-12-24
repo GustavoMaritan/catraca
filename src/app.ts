@@ -24,7 +24,13 @@ export function createApp() {
     res.status(404).send(page('Página não encontrada', '<p>Nada por aqui.</p>', req.user));
   });
 
-  app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
+  app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
+    // erro de quem chamou (URL com % inválido, corpo grande demais): não é falha do servidor
+    const status = err instanceof URIError ? 400 : err?.status;
+    if (typeof status === 'number' && status >= 400 && status < 500) {
+      res.status(status).send(page('Requisição inválida', '<p>Não deu para entender a requisição.</p>', req.user));
+      return;
+    }
     console.error(err);
     res.status(500).send(page('Erro', '<p>Algo deu errado. Tente de novo.</p>', req.user));
   });

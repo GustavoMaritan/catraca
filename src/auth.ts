@@ -23,7 +23,9 @@ function readCookie(req: Request, name: string): string | undefined {
   for (const part of raw.split(';')) {
     const i = part.indexOf('=');
     if (i < 0) continue;
-    if (part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+    // o token é hexadecimal; outro valor é cookie de outra coisa em localhost
+    const value = part.slice(i + 1).trim();
+    if (part.slice(0, i).trim() === name && /^[0-9a-f]+$/.test(value)) return value;
   }
   return undefined;
 }

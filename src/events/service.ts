@@ -1,7 +1,8 @@
 import { one, query, withTx } from '../db';
 import { parseLocal } from '../dates';
-import { newId } from '../ids';
-import { parseReais } from '../money';
+import { field } from '../form';
+import { isId, newId } from '../ids';
+import { formatBRL, MAX_CENTS, parseReais } from '../money';
 import { available, occupied } from './seats';
 
 export type EventStatus = 'draft' | 'published' | 'cancelled';
@@ -23,11 +24,6 @@ export type EventRow = {
 export type EventInput = { name?: unknown; startsAt?: unknown; venue?: unknown; capacity?: unknown; price?: unknown };
 export type EventValues = { name: string; startsAt: Date; venue: string; capacity: number; priceCents: number };
 
-// campo repetido no formulário chega como array; vale o último valor
-export function field(v: unknown): string {
-  return String((Array.isArray(v) ? v[v.length - 1] : v) ?? '');
-}
-
 export type Validation = { ok: true; values: EventValues } | { ok: false; errors: string[] };
 
 // R01
@@ -48,6 +44,7 @@ export function validateEvent(input: EventInput, now = new Date()): Validation {
   const capacity = /^\d{1,6}$/.test(capRaw) ? Number(capRaw) : NaN;
   if (!Number.isInteger(capacity) || capacity < 1) errors.push('Lotação precisa ser um número inteiro maior ou igual a 1');
   if (priceCents === null || priceCents <= 0) errors.push('Preço precisa ser maior que zero (ex.: 100 ou 100,50)');
+  else if (priceCents > MAX_CENTS) errors.push(`Preço máximo: ${formatBRL(MAX_CENTS)}`);
 
   if (errors.length) return { ok: false, errors };
   return { ok: true, values: { name, venue, startsAt: startsAt!, capacity, priceCents: priceCents! } };
@@ -73,6 +70,7 @@ export type UpdateResult =
 
 // R01 + R03: edição sob lock do evento, para não competir com compras
 export async function updateEvent(organizerId: string, eventId: string, input: EventInput): Promise<UpdateResult> {
+  if (!isId('evt', eventId)) return { ok: false, notFound: true };
   const v = validateEvent(input);
   return withTx(async (c) => {
     const ev = (
@@ -116,6 +114,7 @@ export type CancelResult = 'ok' | 'not_found' | 'not_published';
 // O lock é o mesmo das compras e da edição. Os ingressos mudam numa instrução só: se o worker
 // confirmar um pendente ao mesmo tempo, o Postgres reavalia a linha e ela vira estornada.
 export async function cancelEvent(organizerId: string, eventId: string): Promise<CancelResult> {
+  if (!isId('evt', eventId)) return 'not_found';
   return withTx(async (c) => {
     const ev = (
       await c.query<EventRow>('select * from events where id = $1 and organizer_id = $2 for update', [eventId, organizerId])
@@ -135,7 +134,8 @@ export async function cancelEvent(organizerId: string, eventId: string): Promise
 }
 
 // R13: o mesmo "não encontrado" para evento de outro e inexistente
-export function getOwned(organizerId: string, eventId: string) {
+export async function getOwned(organizerId: string, eventId: string) {
+  if (!isId('evt', eventId)) return undefined;
   return one<EventRow>('select * from events where id = $1 and organizer_id = $2', [eventId, organizerId]);
 }
 
@@ -163,6 +163,7 @@ export async function listPublic(): Promise<EventWithSeats[]> {
 }
 
 export async function getPublic(eventId: string): Promise<EventWithSeats | undefined> {
+  if (!isId('evt', eventId)) return undefined;
   const rows = withSeats(
     await query(`select e.*, ${OCCUPIED_SQL} as occupied from events e where e.id = $1 and e.status = 'published'`, [eventId])
   );

@@ -10,7 +10,9 @@ services:
     volumes:
       - dbdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U catraca -d catraca"]
+      # por TCP: no primeiro boot a imagem sobe um servidor temporário só no socket, que o
+      # pg_isready local daria como pronto pouco antes de ele ser desligado
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U catraca -d catraca"]
       interval: 2s
       timeout: 3s
       retries: 30
