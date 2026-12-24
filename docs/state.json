@@ -1,7 +1,7 @@
 {
   "project": "catraca",
   "prd": "docs/prd.md",
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-24",
   "features": [
     {
       "id": "F01",
@@ -10,7 +10,7 @@
       "status": "done",
       "branch": "f01-fundacao",
       "pr": "https://github.com/GustavoMaritan/catraca/pull/1",
-      "latestEvaluation": "docs/features/F01-fundacao/evaluations/2026-12-15-1611.md"
+      "latestEvaluation": "docs/features/F01-fundacao/evaluations/2026-12-24-1410.md"
     },
     {
       "id": "F02",
@@ -19,7 +19,7 @@
       "status": "done",
       "branch": "f02-eventos",
       "pr": "https://github.com/GustavoMaritan/catraca/pull/2",
-      "latestEvaluation": "docs/features/F02-eventos/evaluations/2026-12-15-1623.md"
+      "latestEvaluation": "docs/features/F02-eventos/evaluations/2026-12-24-1411.md"
     },
     {
       "id": "F03",
@@ -37,7 +37,7 @@
       "status": "done",
       "branch": "f04-api-parceiros",
       "pr": "https://github.com/GustavoMaritan/catraca/pull/5",
-      "latestEvaluation": "docs/features/F04-api-parceiros/evaluations/2026-12-15-1702.md"
+      "latestEvaluation": "docs/features/F04-api-parceiros/evaluations/2026-12-24-1413.md"
     },
     {
       "id": "F05",

@@ -8,7 +8,6 @@ import {
   createEvent,
   EventInput,
   EventRow,
-  field,
   getOwned,
   listByOrganizer,
   publishEvent,
@@ -16,6 +15,7 @@ import {
   updateEvent,
   cancelEvent,
 } from '../events/service';
+import { field } from '../form';
 import { esc, page } from '../layout';
 import { centsToInput, formatBRL } from '../money';
 import '../panel/sections';

@@ -10,7 +10,7 @@ PRD: F02-C01..C06, X01. Wave 2. Consome de F01: `db`/`withTx`, `currentUser`, `r
   - O esquema de `tickets` nasce aqui como **contrato provisório** com F03/F05/F06: F02 só lê (`seats`), quem escreve é F03.
 - **Ocupação (R05):** `seats.occupied(client, eventId)` = `count(*) where status in ('pending','confirmed')`; `seats.available(event, occupied)` = `0` se cancelado, senão `capacity - occupied`. Aceita `client` para rodar dentro de transação (F03 usa sob lock).
 - **Fuso:** horário de Brasília fixo (`-03:00`). Formulário usa `datetime-local`; o valor é interpretado como `-03:00`. Exibição e API formatam no mesmo offset.
-- **Validação (R01):** nome e local obrigatórios (≤200), lotação inteiro ≥1, preço em reais aceitando `100`, `100,50` ou `100.50` → centavos > 0, início válido e `> now()`. Vale para criar e editar. Erro → 422 com o formulário e mensagens.
+- **Validação (R01):** nome e local obrigatórios (≤200), lotação inteiro ≥1, preço em reais aceitando `100`, `100,50` ou `100.50` → centavos > 0 e até R$ 21.474.836,47 (limite da coluna `int`), início válido e `> now()`. Vale para criar e editar. Erro → 422 com o formulário e mensagens.
 - **Edição (R03):** em transação com `SELECT ... FOR UPDATE` na linha do evento; lotação nova < ocupadas → 422 "Lotação menor que as vagas ocupadas (N)". Preço novo só muda `events.price_cents`; o ingresso guarda o próprio preço (F03), então compras antigas não mudam.
 - **Publicação (R02):** `draft → published` com `UPDATE ... WHERE status='draft'`. Outra situação → 409.
 - **Posse (R13):** `events.getOwned(orgId, eventId)` busca por `id AND organizer_id`; ausente → 404 "Evento não encontrado" (igual para evento de outro e inexistente, sem vazar existência).

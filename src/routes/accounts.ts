@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { endSession, startSession, User } from '../auth';
 import { one } from '../db';
+import { field } from '../form';
 import { newId } from '../ids';
 import { esc, page } from '../layout';
 import { checkPassword, hashPassword } from '../passwords';
@@ -43,9 +44,9 @@ accounts.get('/cadastro', (req, res) => {
 
 accounts.post('/cadastro', async (req, res, next) => {
   try {
-    const name = String(req.body.name ?? '').trim();
-    const email = String(req.body.email ?? '').trim().toLowerCase();
-    const password = String(req.body.password ?? '');
+    const name = field(req.body.name).trim();
+    const email = field(req.body.email).trim().toLowerCase();
+    const password = field(req.body.password);
 
     let error: string | undefined;
     if (!name) error = 'Informe o nome';
@@ -79,8 +80,8 @@ accounts.get('/entrar', (req, res) => {
 
 accounts.post('/entrar', async (req, res, next) => {
   try {
-    const email = String(req.body.email ?? '').trim().toLowerCase();
-    const password = String(req.body.password ?? '');
+    const email = field(req.body.email).trim().toLowerCase();
+    const password = field(req.body.password);
     const user = await one<User & { password_hash: string }>(
       'select id, name, email, role, password_hash from users where email = $1',
       [email]

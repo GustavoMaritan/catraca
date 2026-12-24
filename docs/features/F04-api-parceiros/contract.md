@@ -22,6 +22,7 @@
 | K07 | Lotação compartilhada: E com 1 vaga; participante compra na vitrine (F03); `buy <E> ...0001` | `409 sold_out`; `/eventos/<E>` mostra `Ingressos esgotados` |
 | K08 | Rajada: E4 publicado (lotação 5, R$10); `seq 30 \| xargs -P 30 -I{} curl -s -o /dev/null -w '%{http_code}\n' -H "$H" -H 'Content-Type: application/json' -X POST $BASE/api/partner/events/<E4>/purchases -d '{"buyerEmail":"r@ex.com","cardNumber":"4000000000000001"}' \| sort \| uniq -c` | `5 202` e `25 409`; listagem `availableSeats: 0`; repetir com E5 → mesmo resultado |
 | K09 | `GET /api/partner/tickets/tkt_naoexiste` | `404 {"error":"ticket_not_found"}` |
+| K11 | Id malformado: `GET /api/partner/tickets/a%00`; compra válida em `/events/evt%00/purchases`; `buyerEmail:"a\u0000@ex.com"` | `404 ticket_not_found`; `404 event_not_available`; `422 invalid_request` |
 | K10 | Após a recusa de um `...0004` (≥45s) a listagem devolve a vaga | `availableSeats` sobe 1 |
 
 ## Manifesto de cobertura
@@ -31,7 +32,7 @@
 | F04-C01 | K01 |
 | F04-C02 | K02, K03 |
 | F04-C03 | K04, K05 |
-| F04-C04 | K06, K07, K08 |
-| F04-C05 | K05, K09 |
+| F04-C04 | K06, K07, K08, K11 |
+| F04-C05 | K05, K09, K11 |
 | X05 (F04→F02) | K02, K03 |
 | X06 (F04→F03) | K07, K08, K10 |

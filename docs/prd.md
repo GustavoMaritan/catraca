@@ -52,12 +52,14 @@ F01 é a foundation feature: sem ela nenhuma outra sobe.
 |---|---|---|
 | F01 | `db` (pool + `withTx`), migrações SQL automáticas, tabelas `users`/`sessions`, `currentUser` (middleware), `requireRole('organizer' \| 'participant')`, layout `page()`, seed (2 organizadores + 1 participante), scripts `up`/`down`/`gates` | — |
 | F02 | tabelas `events` e `tickets` (esquema), `seats.occupied/available(eventId)` (R05), `events.listPublic()` (R02), `events.getOwned(orgId, eventId)` (R13), página de gestão `/organizador/eventos/:id` com seções extensíveis, vitrine `/` e `/eventos/:id` | F01: `db`, `requireRole`, `currentUser`, `page()` |
-| F03 | `purchases.buy({eventId, card, buyer, channel})` → ingresso pendente ou erro `invalid_card` / `event_not_available` / `sold_out`; `gateway.charge(card)`; worker `resolveDue()`; `tickets.findById`; códigos únicos; `/meus-ingressos` | F01: sessão de participante; F02: `events`, `tickets`, `seats`, `listPublic` |
-| F04 | `GET /api/partner/events`, `POST /api/partner/events/:id/purchases`, `GET /api/partner/tickets/:id` | F02: `listPublic`, `seats.available`; F03: `purchases.buy`, `tickets.findById` |
+| F03 | `buy({eventId, cardNumber, channel, buyerEmail, userId})` → ingresso pendente ou erro `invalid_card` / `event_not_available` / `sold_out`; `charge(cardNumber)`; worker `resolveDue()`; `findTicket(id)`; códigos únicos; `/meus-ingressos` | F01: sessão de participante; F02: `events`, `tickets`, `seats`, `listPublic` |
+| F04 | `GET /api/partner/events`, `POST /api/partner/events/:id/purchases`, `GET /api/partner/tickets/:id` | F02: `listPublic`, `seats.available`; F03: `buy`, `findTicket` |
 | F05 | `checkin.run(eventId, code)` (R10), `panel.forEvent(eventId)` (R12), seções "Check-in" e "Painel" na gestão | F02: `getOwned`, página de gestão, `seats`; F03: status dos ingressos, preço gravado por ingresso |
-| F06 | `events.cancel(orgId, eventId)` (R11), bloqueio de edição/republicação | F02: status do evento, gestão; F03: transições de ingresso e worker; F04: listagem/compra da API; F05: mensagem `Evento cancelado` e Estornados no painel |
+| F06 | `cancelEvent(orgId, eventId)` (R11), bloqueio de edição/republicação | F02: status do evento, gestão; F03: transições de ingresso e worker; F04: listagem/compra da API; F05: mensagem `Evento cancelado` e Estornados no painel |
 
 ### 4.2 Grafo de dependências
+
+O grafo mostra as dependências diretas de regra de negócio. O que F04, F05 e F06 usam da F01 (`db`, `requireRole`, `page()`) já chega por F02 e F03, e é exercitado pelos critérios X01 e X02; por isso não vira aresta própria.
 
 ```mermaid
 graph LR
@@ -91,7 +93,7 @@ F04 e F05 só consomem F02/F03 e não dependem uma da outra; tocam arquivos dife
 Formato: ID — critério (regras do brief).
 
 ### F01 — Fundação
-- **F01-C01** — Um único comando sobe banco + app a partir de clone limpo, com migrações e seed aplicadas, sem passo manual.
+- **F01-C01** — Um único comando sobe banco + app a partir de clone limpo, com migrações e seed aplicadas, sem passo manual, inclusive no primeiro boot com o volume do banco vazio.
 - **F01-C02** — A seed cria 2 organizadores e 1 participante; rodar a seed de novo (ou reiniciar o app) não duplica nem quebra nada.
 - **F01-C03** — Participante cria conta com nome, e-mail e senha, entra e sai; e-mail repetido é rejeitado; senha não é guardada em texto puro.
 - **F01-C04** — Não existe cadastro de organizador; organizador entra com credenciais da seed. Participante e visitante não acessam `/organizador` (R13).
