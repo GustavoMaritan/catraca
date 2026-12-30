@@ -1,11 +1,12 @@
 import { createApp } from './app';
 import { config } from './config';
-import { pool } from './db';
+import { pool, waitForDb } from './db';
 import { migrate } from './migrate';
 import { startWorker, stopWorker } from './purchases/worker';
 import { seed } from './seed';
 
 async function main() {
+  await waitForDb();
   const applied = await migrate();
   if (applied.length) console.log('migrações aplicadas:', applied.join(', '));
   await seed();

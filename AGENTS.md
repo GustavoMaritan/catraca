@@ -39,6 +39,7 @@ App em `http://localhost:${CATRACA_PORT:-3100}`. O banco não publica porta; use
 - Não quebrar contratos de features já entregues: os gates rodam os testes de todas.
 - Toda regra de lotação (R05/R07) passa pelo banco com trava (`select ... for update` no evento), nunca por contagem em memória.
 - Mudança de esquema = nova migração numerada; nunca editar migração já mergeada.
+- Entrada inválida é 4xx, nunca 500: id de rota passa por `isId()`, campo de formulário por `field()`.
 - HTML só com `esc()` para valores do usuário. Rotas do organizador sempre filtram por dono (R13).
 - Nada de segredo real no repo; o gateway é simulado e a chave de parceiro é de desenvolvimento.
 - Portas: app 3100 (faixa 3100-3199 para cópias). Não parar containers que não são deste projeto.

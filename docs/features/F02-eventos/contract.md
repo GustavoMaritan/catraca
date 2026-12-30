@@ -27,16 +27,18 @@
 | K10 | Inserir 2 ingressos pendentes em E1 direto no banco (`insert into tickets ... status 'pending'`) e editar com `capacity=1` | `422` "Lotação menor que as vagas ocupadas"; `capacity` continua 2 |
 | K11 | Editar `price=150&capacity=3` | `303`; `events.price_cents=15000`, `capacity=3`; os ingressos já inseridos mantêm `price_cents=10000` |
 | K12 | Vagas: E1 com capacidade 3 e 2 pendentes → vitrine mostra 1 vaga; marcar `status='cancelled'` num evento de teste → disponíveis 0 (`test/events.test.ts` "available is zero for cancelled") | conforme |
+| K14 | Criar com `price=30000000` e com `price=21474836,47` | `422` "Preço máximo" e `303` |
+| K15 | `GET /eventos/evt%00` e, como A, `GET /organizador/eventos/a%00` | `404` nas duas |
 | K13 | Participante da seed: `GET /organizador/eventos/novo` → `403`; visitante → `303` para `/entrar` (X01) | conforme |
 
 ## Manifesto de cobertura
 
 | Critério | Itens |
 |---|---|
-| F02-C01 | K01, K02, K03, K04, K09 |
+| F02-C01 | K01, K02, K03, K04, K09, K14 |
 | F02-C02 | K02, K05, K07 |
 | F02-C03 | K06 |
-| F02-C04 | K08 |
+| F02-C04 | K08, K15 |
 | F02-C05 | K07, K12 |
 | F02-C06 | K10, K11 |
 | X01 (F02→F01) | K01, K13 |

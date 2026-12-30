@@ -8,6 +8,19 @@ export function usePool(p: Pool) {
   pool = p;
 }
 
+// o banco pode levar alguns segundos para aceitar conexão (primeiro boot, restart)
+export async function waitForDb(tries = 30, delayMs = 1000) {
+  for (let i = 1; ; i++) {
+    try {
+      await pool.query('select 1');
+      return;
+    } catch (err) {
+      if (i >= tries) throw err;
+      await new Promise((r) => setTimeout(r, delayMs));
+    }
+  }
+}
+
 export async function query<T = any>(text: string, params: unknown[] = []): Promise<T[]> {
   const r = await pool.query(text, params);
   return r.rows as T[];

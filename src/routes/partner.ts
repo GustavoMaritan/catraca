@@ -26,7 +26,7 @@ partner.get('/events', async (_req, res, next) => {
   }
 });
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_RE = /^[^\s@\0]+@[^\s@\0]+\.[^\s@\0]+$/;
 const CARD_RE = /^\d{16}$/;
 
 // só parseia JSON depois da chave; corpo quebrado vira 422 no handler de erro
@@ -91,6 +91,11 @@ partner.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   // erro do body-parser (JSON quebrado, corpo grande demais etc.)
   if (err?.type && typeof err.status === 'number' && err.status < 500) {
     res.status(422).json({ error: 'invalid_request' });
+    return;
+  }
+  // caminho com % inválido: não é nenhuma rota
+  if (err instanceof URIError) {
+    res.status(404).json({ error: 'not_found' });
     return;
   }
   console.error(err);

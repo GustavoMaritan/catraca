@@ -28,13 +28,16 @@
 | K12 | Não existe cadastro de organizador: `grep -c organizer` na rota `/cadastro` (src) só cria `participant`; `POST /cadastro` com `role=organizer` cria participante | papel do novo usuário = `participant` |
 | K13 | `./scripts/down.sh`; `docker compose ps -q` vazio; `curl $BASE/health` falha | nenhum container do projeto, porta sem resposta |
 | K14 | `./scripts/up.sh` de novo | sobe sem erro; login da seed (K07) funciona |
+| K15 | `git ls-files -s scripts` num clone | os três scripts com modo `100755` (rodam com `./` sem `chmod`) |
+| K16 | 5 vezes seguidas: `./scripts/down.sh --volumes` e `./scripts/up.sh` | `up.sh` sai 0 nas 5, com o volume do banco vazio |
+| K17 | `curl -s -o /dev/null -w '%{http_code}' --cookie 'sid=%E0%A4%A' $BASE/` e `$BASE/eventos/%E0%A4%A` | `200` e `400` (nunca `500`) |
 
 ## Manifesto de cobertura
 
 | Critério (PRD) | Itens |
 |---|---|
-| F01-C01 | K01, K14 |
+| F01-C01 | K01, K14, K15, K16 |
 | F01-C02 | K02, K03 |
-| F01-C03 | K04, K05, K06, K08, K09 |
+| F01-C03 | K04, K05, K06, K08, K09, K17 |
 | F01-C04 | K07, K10, K11, K12 |
 | F01-C05 | K13, G1 |

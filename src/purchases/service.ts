@@ -1,7 +1,7 @@
 import { one, withTx } from '../db';
 import { occupied } from '../events/seats';
 import type { EventRow } from '../events/service';
-import { newId } from '../ids';
+import { isId, newId } from '../ids';
 import { newCode } from './codes';
 import { CARD_RE, charge } from './gateway';
 
@@ -36,6 +36,7 @@ export type BuyResult = { ok: true; ticket: Ticket } | { ok: false; error: BuyEr
 export async function buy(input: BuyInput): Promise<BuyResult> {
   const card = String(input.cardNumber ?? '').trim();
   if (!CARD_RE.test(card)) return { ok: false, error: 'invalid_card' };
+  if (!isId('evt', input.eventId)) return { ok: false, error: 'event_not_available' };
 
   return withTx(async (c) => {
     const ev = (await c.query<EventRow>('select * from events where id = $1 for update', [input.eventId])).rows[0];
@@ -78,7 +79,8 @@ export async function buy(input: BuyInput): Promise<BuyResult> {
   });
 }
 
-export function findTicket(ticketId: string) {
+export async function findTicket(ticketId: string) {
+  if (!isId('tkt', ticketId)) return undefined;
   return one<Ticket>('select * from tickets where id = $1', [ticketId]);
 }
 

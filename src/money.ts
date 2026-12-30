@@ -1,3 +1,6 @@
+// maior valor que cabe na coluna int do banco: R$ 21.474.836,47
+export const MAX_CENTS = 2_147_483_647;
+
 // "100", "100,5", "100,50", "100.50" -> centavos. Inválido -> null
 export function parseReais(input: unknown): number | null {
   const s = String(input ?? '').trim();
